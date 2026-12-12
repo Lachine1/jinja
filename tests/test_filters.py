@@ -78,6 +78,20 @@ class TestFilter:
             "[[0, 1, 2, 3], [4, 5, 6, 'X'], [7, 8, 9, 'X']]"
         )
 
+    @pytest.mark.parametrize(
+        ("foo", "slices", "fill", "expect"),
+        [
+            ([1, 2, 3, 4], 4, "X", "[[1], [2], [3], [4]]"),
+            ([1, 2, 3, 4], 2, "X", "[[1, 2], [3, 4]]"),
+            ([1, 2, 3, 4, 5], 3, "X", "[[1, 2], [3, 4], [5, 'X']]"),
+            ([1, 2], 4, "X", "[[1], [2], ['X'], ['X']]"),
+            ([], 3, "X", "[[], [], []]"),
+        ],
+    )
+    def test_slice_fill(self, env, foo, slices, fill, expect):
+        tmpl = env.from_string(f"{{{{ foo|slice({slices}, '{fill}')|list }}}}")
+        assert tmpl.render(foo=foo) == expect
+
     def test_escape(self, env):
         tmpl = env.from_string("""{{ '<">&'|escape }}""")
         out = tmpl.render()
