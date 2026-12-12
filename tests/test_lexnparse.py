@@ -89,6 +89,18 @@ class TestLexer:
             "<ul>\n  <li>0</li>\n  <li>1</li>\n  <li>2</li>\n</ul>"
         )
 
+    @pytest.mark.parametrize(
+        "source", ["{# unclosed", "{% raw %}x"], ids=["comment", "raw"]
+    )
+    def test_failure_name_and_filename(self, env, source):
+        # A Failure in the lexer should pass the template name and
+        # filename to the error in the correct arguments. #1688
+        with pytest.raises(TemplateSyntaxError) as exc_info:
+            env.parse(source, name="tpl.html", filename="/path/to/tpl.html")
+
+        assert exc_info.value.name == "tpl.html"
+        assert exc_info.value.filename == "/path/to/tpl.html"
+
     def test_string_escapes(self, env):
         for char in "\0", "\u2668", "\xe4", "\t", "\r", "\n":
             tmpl = env.from_string(f"{{{{ {char!r} }}}}")
